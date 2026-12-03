@@ -179,7 +179,8 @@ class MainActivity : Activity() {
                     setFieldText(r.output)
                     status.text = "Polished. Swipe left to undo."
                 }
-                r.rejectedReason != null -> status.text = "Kept your text: ${r.rejectedReason}"
+                r.rejectedReason != null -> status.text =
+                    "Kept your text (${r.rejectedReason}).\nModel said: \"${r.rawModelOutput?.trim()?.take(300)}\""
                 else -> status.text = "Already fine, no changes"
             }
             showReport(report)
