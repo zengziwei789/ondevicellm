@@ -95,7 +95,14 @@ class MainActivity : Activity() {
         val labels = if (modelFiles.isEmpty()) listOf("No model found") else
             modelFiles.map { "${it.name} (${it.length() / (1024 * 1024)} MB)" }
         models.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, labels)
-        // Saved choice first, then the model bundled in the APK, then the smallest file.
+        // A new build default (polish.defaultModel) wins once; after that the user's pick is kept.
+        val buildDefault = BuildConfig.DEFAULT_MODEL
+        if (buildDefault.isNotEmpty() && prefs.getString("appliedDefault", null) != buildDefault &&
+            modelFiles.any { it.name == buildDefault }
+        ) {
+            prefs.edit().putString("model", buildDefault).putString("appliedDefault", buildDefault).apply()
+        }
+        // Then the saved choice, then the model bundled in the APK, then the smallest file.
         val preferred = prefs.getString("model", null) ?: store.bundledNames().firstOrNull()
         models.setSelection(modelFiles.indexOfFirst { it.name == preferred }.coerceAtLeast(0))
         models.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {

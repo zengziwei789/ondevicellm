@@ -84,6 +84,13 @@ Then close and reopen the app; the model appears in the dropdown.
 **Option C, no adb:** copy the `.litertlm` file to the phone (USB file transfer, Google Drive,
 etc.), tap **Import model file…** in the app and pick it. The app copies it into its own folder.
 
+### Which model is the default
+
+`polish.defaultModel` in `gradle.properties` names the file the app selects on launch
+(currently Gemma 3 1B). If that file isn't on the phone, the app falls back to the bundled model,
+then the smallest one. Picking another model in the dropdown is remembered until the default
+in `gradle.properties` changes.
+
 ## 4. Try it
 
 1. Pick a style (Fix only is the default).

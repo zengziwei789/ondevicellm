@@ -13,6 +13,9 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1"
+        // Model selected on launch when present. Change it in gradle.properties (polish.defaultModel).
+        val defaultModel = providers.gradleProperty("polish.defaultModel").getOrElse("")
+        buildConfigField("String", "DEFAULT_MODEL", "\"$defaultModel\"")
         ndk {
             // LiteRT-LM ships arm64 native libraries; real phones only, no x86 emulator.
             abiFilters += "arm64-v8a"
@@ -23,6 +26,10 @@ android {
         release {
             isMinifyEnabled = false
         }
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     androidResources {
