@@ -3,8 +3,8 @@ package com.ondevicellm.polish
 /**
  * A polish style, expressed as data so new styles can be added without code changes.
  *
- * Everything the model sees for a style comes from here: the instruction and the few-shot
- * examples. Everything the guard enforces afterwards (length, similarity, protected tokens)
+ * Everything the model sees for a style comes from here: the labels and the few-shot
+ * examples, rendered as "<inputLabel>: ...\n<outputLabel>: ..." pairs. Everything the guard enforces afterwards (length, similarity, protected tokens)
  * also comes from here, so one rule fully describes one style.
  */
 data class PolishRule(
@@ -12,9 +12,11 @@ data class PolishRule(
     val id: String,
     /** Label shown in the style picker. */
     val label: String,
-    /** System instruction given to the model. Keep it short: small models follow examples better than prose. */
-    val instruction: String,
-    /** Few-shot pairs, sent as prior user/model turns. This is what steers a 270M model most. */
+    /** Label in front of the user's text, e.g. "Typo". */
+    val inputLabel: String,
+    /** Label in front of the answer, e.g. "Fixed". The model continues after it. */
+    val outputLabel: String,
+    /** Few-shot pairs. A 270M model follows examples, not instructions, so these define the style. */
     val examples: List<Example>,
     /** Output may be at most this many times the input length (in chars). Stops rambling and answering. */
     val maxLengthRatio: Double,
@@ -27,6 +29,8 @@ data class PolishRule(
     val keepProtectedTokens: Boolean = true,
     /** If false, a greeting or sign-off that the input did not have counts as a failure. */
     val allowAddedGreeting: Boolean = false,
+    /** Optional line above the examples. Stock 270M did slightly worse with one, so built-ins leave it empty. */
+    val header: String = "",
 ) {
     data class Example(val input: String, val output: String)
 }

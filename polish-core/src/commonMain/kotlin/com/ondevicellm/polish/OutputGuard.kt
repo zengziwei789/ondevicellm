@@ -24,8 +24,8 @@ object OutputGuard {
     private val mention = Regex("""(?<![\w@])[@#][\w.]+""")
 
     fun clean(raw: String, input: String = ""): String {
-        var s = raw.trim()
-        s = s.removePrefix(PromptBuilder.wrap("")).trim()
+        // The answer is the first line; after it the model starts inventing the next example.
+        var s = raw.trimStart().substringBefore('\n').trim()
         // Only strip "Sure, here's the text:" style lead-ins the user didn't write themselves.
         if (!preamble.containsMatchIn(input.trim())) s = preamble.replace(s, "").trim()
         // Strip one pair of wrapping quotes or backticks the model may add.
@@ -35,14 +35,11 @@ object OutputGuard {
                 break
             }
         }
-        // Drop a trailing explanation paragraph ("I fixed the spelling of ...").
-        val paragraphs = s.split(Regex("\\n\\s*\\n"))
-        if (paragraphs.size > 1) s = paragraphs.first().trim()
         return s
     }
 
     fun check(rule: PolishRule, input: String, raw: String): Verdict {
-        val out = clean(raw, input)
+        val out = clean(raw, input).removePrefix("${rule.outputLabel}:").trim()
         if (out.isEmpty()) return Verdict.Reject("empty output")
         if (out.length > input.length * rule.maxLengthRatio + 8) {
             return Verdict.Reject("output too long (${out.length} vs ${input.length} chars)")

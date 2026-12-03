@@ -1,11 +1,9 @@
 package com.ondevicellm.demo
 
 import com.google.ai.edge.litertlm.Backend
-import com.google.ai.edge.litertlm.Contents
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
-import com.google.ai.edge.litertlm.Message
 import com.google.ai.edge.litertlm.SamplerConfig
 import com.ondevicellm.polish.LlmBackend
 import com.ondevicellm.polish.PolishPrompt
@@ -42,22 +40,26 @@ class LiteRtLmBackend(
     override fun generate(prompt: PolishPrompt): String {
         val e = checkNotNull(engine) { "Model not loaded" }
         val config = ConversationConfig(
-            systemInstruction = Contents.of(prompt.systemInstruction),
-            initialMessages = prompt.fewShot.flatMap { (user, model) ->
-                listOf(Message.user(user), Message.model(model))
-            },
             // topK = 1 is greedy decoding: same input, same output, and no creative drift.
             samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 1.0),
+            maxOutputToken = prompt.maxOutputTokens,
+            // Bypass Gemma's chat template: the prompt is a plain pattern the model continues.
+            chatTemplate = RAW_TEMPLATE,
         )
-        // TODO: pass prompt.maxOutputTokens once the released LiteRT-LM exposes a per-call limit
-        // (sendMessage(maxOutputToken = ...) exists on LiteRT-LM main). The guard covers rambling for now.
         return e.createConversation(config).use { conversation ->
-            conversation.sendMessage(prompt.userText).toString()
+            conversation.sendMessage(prompt.text).toString()
         }
     }
 
     override fun unload() {
         engine?.close()
         engine = null
+    }
+
+    private companion object {
+        /** Jinja template that outputs the message text as is (string or list-of-parts content). */
+        const val RAW_TEMPLATE =
+            "{%- for m in messages -%}{%- if m['content'] is string -%}{{ m['content'] }}" +
+                "{%- else -%}{%- for c in m['content'] -%}{{ c['text'] }}{%- endfor -%}{%- endif -%}{%- endfor -%}"
     }
 }

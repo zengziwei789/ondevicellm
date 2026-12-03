@@ -20,28 +20,36 @@ interface LlmBackend {
     fun unload()
 }
 
-/** Prompt for one polish call, already split into chat turns. */
+/**
+ * Prompt for one polish call: one plain-text block the model continues, with no chat template.
+ *
+ * Tested on stock Gemma 3 270M (2026-12-03): with the chat template and few-shot chat turns it
+ * echoed an example, refused, or answered the message. A plain pattern it can continue
+ * ("Typo: ...\nFixed: ...\n\n" repeated, ending in "Fixed:") gave stable, faithful output.
+ */
 data class PolishPrompt(
-    val systemInstruction: String,
-    /** Prior turns as (user, model) pairs, i.e. the few-shot examples. */
-    val fewShot: List<Pair<String, String>>,
-    val userText: String,
-    /** Rough upper bound for output tokens, derived from input length. */
+    val text: String,
+    /** Upper bound for generated tokens. The model keeps writing new pattern lines after the answer, so this caps wasted work. */
     val maxOutputTokens: Int,
 )
 
 object PromptBuilder {
-    /**
-     * GUESS: wrapping the message as "Text: ..." makes a small model less likely to answer the
-     * message (e.g. reply "I'm good!" to "how r u") instead of fixing it. Worth A/B testing.
-     */
-    fun wrap(text: String) = "Text: $text"
+    fun build(rule: PolishRule, text: String): PolishPrompt {
+        val sb = StringBuilder()
+        if (rule.header.isNotEmpty()) sb.append(rule.header).append("\n\n")
+        for (ex in rule.examples) {
+            sb.append(rule.inputLabel).append(": ").append(ex.input).append('\n')
+            sb.append(rule.outputLabel).append(": ").append(ex.output).append("\n\n")
+        }
+        sb.append(rule.inputLabel).append(": ").append(oneLine(text)).append('\n')
+        sb.append(rule.outputLabel).append(':')
+        return PolishPrompt(
+            text = sb.toString(),
+            // ~3-4 chars per English token, times the allowed growth, plus slack.
+            maxOutputTokens = (text.length * rule.maxLengthRatio / 3.0).toInt() + 16,
+        )
+    }
 
-    fun build(rule: PolishRule, text: String): PolishPrompt = PolishPrompt(
-        systemInstruction = rule.instruction,
-        fewShot = rule.examples.map { wrap(it.input) to it.output },
-        userText = wrap(text),
-        // ~4 chars per English token, times the allowed growth, plus slack for punctuation.
-        maxOutputTokens = (text.length * rule.maxLengthRatio / 3.0).toInt() + 16,
-    )
+    /** The answer ends at the first newline, so the message itself must be one line. */
+    fun oneLine(text: String) = text.trim().replace(Regex("\\s*\\n\\s*"), " ")
 }

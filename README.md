@@ -107,8 +107,11 @@ final output for each polish, including why an output was rejected.
 ## How a polish works
 
 1. `Polisher` refuses empty text and text over 500 characters (chat messages only).
-2. The prompt is the style's instruction plus 2 to 3 few-shot examples as earlier chat turns,
-   then the message wrapped as `Text: ...`. Decoding is greedy (`topK = 1`).
+2. The prompt is a plain pattern, with no chat template, that the model continues:
+   `Typo: <example>` / `Fixed: <example>` six times, then `Typo: <your message>` / `Fixed:`.
+   The first line of the reply is the answer. Decoding is greedy (`topK = 1`). On stock Gemma 3
+   270M this was the only format tested that never echoed an example, refused or answered the
+   message (chat-template formats did all three).
 3. `OutputGuard` cleans the reply (strips "Sure, here's…", quotes, trailing explanations) and
    rejects it if it is too long, too different from the input (the model answered the message
    instead of fixing it), dropped an emoji, link, @mention or #tag, or added a greeting in Fix
@@ -125,7 +128,10 @@ These are first guesses, marked in the code with `GUESS`:
   `:polish` process that is killed after idle.
 - `maxNumTokens = 512` for the KV cache. The model file may ignore it.
 - Swipe thresholds: 80 dp and 600 dp/s.
-- Prompt wording, the `Text:` wrapper and the few-shot examples per style.
+- Few-shot examples per style. **Quality ceiling:** stock 270M fixes about half the typos in our
+  test set and leaves the rest. Formal and Casual are marked experimental because stock 270M
+  mostly replies to the message instead of rewriting it. Fine-tuning 270M on typo/fix pairs, or
+  comparing against Gemma 3 1B, is the next step.
 - Guard limits per style (`maxLengthRatio`, `minSimilarity`) in `BuiltInRules.kt`.
 - `minSdk 26`.
 - GPU backend: the 270M model card says GPU support is still in progress, so CPU is the default.

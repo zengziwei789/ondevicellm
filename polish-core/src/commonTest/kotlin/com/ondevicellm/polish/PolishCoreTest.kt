@@ -20,7 +20,7 @@ class PolishCoreTest {
     private fun polisher(reply: (PolishPrompt) -> String) = Polisher(FakeBackend(reply)) { now++ }
 
     @Test fun acceptsTypoFix() {
-        val r = polisher { "Text: i can't believe it's friday 😄" }
+        val r = polisher { " i can't believe it's friday 😄\n\nTypo: some invented next example" }
             .polish("i cant beleive its friday 😄", BuiltInRules.fixOnly)
         assertEquals("i can't believe it's friday 😄", r.output)
         assertNull(r.rejectedReason)
@@ -99,9 +99,15 @@ class PolishCoreTest {
         assertFalse(h.canUndo)
     }
 
-    @Test fun promptUsesFewShotTurns() {
-        val p = PromptBuilder.build(BuiltInRules.fixOnly, "hi")
-        assertEquals(BuiltInRules.fixOnly.examples.size, p.fewShot.size)
-        assertEquals("Text: hi", p.userText)
+    @Test fun promptIsPlainPattern() {
+        val p = PromptBuilder.build(BuiltInRules.fixOnly, "see u\ntomorow")
+        assertTrue(p.text.startsWith("Typo: i cant beleive"))
+        assertTrue(p.text.endsWith("\n\nTypo: see u tomorow\nFixed:"))
+        assertEquals(BuiltInRules.fixOnly.examples.size + 1, p.text.split("Typo: ").size - 1)
+    }
+
+    @Test fun takesFirstLineOnly() {
+        val r = polisher { " see you tomorrow\nTypo: blah\nFixed: blah" }.polish("see you tomorow", BuiltInRules.fixOnly)
+        assertEquals("see you tomorrow", r.output)
     }
 }

@@ -180,7 +180,7 @@ class MainActivity : Activity() {
                     status.text = "Polished. Swipe left to undo."
                 }
                 r.rejectedReason != null -> status.text =
-                    "Kept your text (${r.rejectedReason}).\nModel said: \"${r.rawModelOutput?.trim()?.take(300)}\""
+                    "Kept your text (${r.rejectedReason}).\nModel said: \"${r.rawModelOutput?.trim()?.substringBefore('\n')?.take(300)}\""
                 else -> status.text = "Already fine, no changes"
             }
             showReport(report)
@@ -214,7 +214,7 @@ class MainActivity : Activity() {
         if (r != null) {
             val entry = buildString {
                 appendLine("[${r.ruleId}] in:  ${r.input}")
-                appendLine("       raw: ${r.rawModelOutput?.trim()}")
+                appendLine("       raw: ${r.rawModelOutput?.trim()?.substringBefore('\n')}")
                 appendLine("       out: ${r.output}${r.rejectedReason?.let { "   (rejected: $it)" } ?: ""}")
             }
             log.text = (entry + "\n" + log.text).take(4000)
