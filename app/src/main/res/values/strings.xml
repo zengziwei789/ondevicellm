@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Swipe Polish</string>
+    <string name="hint">Type a message, then swipe right →</string>
+    <string name="help">Swipe right on the field to polish. Swipe left to undo.</string>
+    <string name="import_model">Import model file…</string>
+    <string name="use_gpu">GPU</string>
+    <string name="stats_title">Last polish</string>
+</resources>
