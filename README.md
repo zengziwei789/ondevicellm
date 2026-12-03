@@ -114,8 +114,7 @@ These are first guesses, marked in the code with `GUESS`:
 - Swipe thresholds: 80 dp and 600 dp/s.
 - Prompt wording, the `Text:` wrapper and the few-shot examples per style.
 - Guard limits per style (`maxLengthRatio`, `minSimilarity`) in `BuiltInRules.kt`.
-- `minSdk 26` and the LiteRT-LM version (`latest.release` in `gradle/libs.versions.toml`; pin
-  it once it builds).
+- `minSdk 26`.
 - GPU backend: the 270M model card says GPU support is still in progress, so CPU is the default.
 
 ## Run the core tests

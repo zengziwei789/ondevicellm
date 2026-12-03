@@ -1,9 +1,8 @@
 [versions]
 agp = "8.11.1"
-kotlin = "2.2.20"
-# GUESS: "latest.release" follows Google's docs. Pin a concrete version (see
-# https://maven.google.com, group com.google.ai.edge.litertlm) once it builds on your machine.
-litertlm = "latest.release"
+# Must be >= 2.3: LiteRT-LM 0.20.0 is built with Kotlin 2.4 metadata, and a compiler reads at most one version ahead.
+kotlin = "2.3.21"
+litertlm = "0.20.0"
 
 [libraries]
 litertlm-android = { module = "com.google.ai.edge.litertlm:litertlm-android", version.ref = "litertlm" }
