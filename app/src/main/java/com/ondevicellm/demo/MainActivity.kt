@@ -63,6 +63,7 @@ class MainActivity : Activity() {
         controller.onUnloaded = { if (!controller.busy) status.text = "Model unloaded (idle)" }
 
         refreshModels()
+        installBundledModels()
         stats.text = "No polish yet.\nIdle memory: ${MemorySnapshot.read().format()}"
     }
 
@@ -94,8 +95,9 @@ class MainActivity : Activity() {
         val labels = if (modelFiles.isEmpty()) listOf("No model found") else
             modelFiles.map { "${it.name} (${it.length() / (1024 * 1024)} MB)" }
         models.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, labels)
-        val saved = prefs.getString("model", null)
-        models.setSelection(modelFiles.indexOfFirst { it.name == saved }.coerceAtLeast(0))
+        // Saved choice first, then the model bundled in the APK, then the smallest file.
+        val preferred = prefs.getString("model", null) ?: store.bundledNames().firstOrNull()
+        models.setSelection(modelFiles.indexOfFirst { it.name == preferred }.coerceAtLeast(0))
         models.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
                 modelFiles.getOrNull(pos)?.let { prefs.edit().putString("model", it.name).apply() }
@@ -105,6 +107,24 @@ class MainActivity : Activity() {
         }
         if (modelFiles.isEmpty()) {
             status.text = "No model. adb push a .litertlm file to\n${store.dir.absolutePath}\nor tap Import."
+        }
+    }
+
+    /** First run only: copy the model bundled in the APK to storage so LiteRT-LM can map it. */
+    private fun installBundledModels() {
+        val missing = store.bundledNames().filterNot { name -> modelFiles.any { it.name == name } }
+        if (missing.isEmpty()) return
+        status.text = "Unpacking bundled model…"
+        thread(name = "unpack") {
+            val outcome = runCatching {
+                store.installBundled { name, bytes ->
+                    runOnUiThread { status.text = "Unpacking $name… ${bytes / (1024 * 1024)} MB" }
+                }
+            }
+            runOnUiThread {
+                outcome.onSuccess { refreshModels() }
+                    .onFailure { status.text = "Unpacking failed: ${it.message}" }
+            }
         }
     }
 

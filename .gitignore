@@ -11,3 +11,5 @@ captures/
 *.task
 *.tflite
 models/
+# Bundled model goes here locally (see README); never committed.
+app/src/main/assets/models/

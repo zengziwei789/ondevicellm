@@ -58,7 +58,20 @@ USB debugging on. The x86 emulator is not supported because LiteRT-LM ships arm6
 
 ## 3. Put the model on the phone
 
-**Option A, adb (fastest):**
+**Option A, bundle it in the APK (default, simplest):** before building, put the file here
+(the folder is git-ignored, so the model is never committed):
+
+```bash
+mkdir -p app/src/main/assets/models
+cp ~/models/gemma3-270m-it-q8.litertlm app/src/main/assets/models/
+```
+
+Build and run as usual. On first launch the app copies the model out of the APK into its
+storage (LiteRT-LM needs a real file path), shows "Unpacking…", and selects it as the default.
+The APK grows by ~304 MB, and the phone keeps two copies (APK + unpacked), which is fine for a
+prototype but not how a shipping app would do it.
+
+**Option B, adb:**
 
 ```bash
 adb shell mkdir -p /sdcard/Android/data/com.ondevicellm.demo/files/models
@@ -68,7 +81,7 @@ adb push ~/models/gemma3-1b-it-int4.litertlm /sdcard/Android/data/com.ondevicell
 
 Then close and reopen the app; the model appears in the dropdown.
 
-**Option B, no adb:** copy the `.litertlm` file to the phone (USB file transfer, Google Drive,
+**Option C, no adb:** copy the `.litertlm` file to the phone (USB file transfer, Google Drive,
 etc.), tap **Import model file…** in the app and pick it. The app copies it into its own folder.
 
 ## 4. Try it

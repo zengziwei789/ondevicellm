@@ -25,6 +25,11 @@ android {
         }
     }
 
+    androidResources {
+        // Store bundled models uncompressed: faster first-run copy, and the file is already compact.
+        noCompress += "litertlm"
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
