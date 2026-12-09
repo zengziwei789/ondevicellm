@@ -134,7 +134,7 @@ These are first guesses, marked in the code with `GUESS`:
   still too high, next steps are an int4 conversion of 270M, a smaller KV cache, or a separate
   `:polish` process that is killed after idle.
 - `maxNumTokens = 512` for the KV cache. The model file may ignore it.
-- Swipe thresholds: 80 dp and 600 dp/s.
+- Swipe thresholds: 48 dp, at least 150 dp/s, mostly horizontal.
 - Few-shot examples per style. **Quality ceiling:** stock 270M fixes about half the typos in our
   test set and leaves the rest. Formal and Casual are marked experimental because stock 270M
   mostly replies to the message instead of rewriting it. Fine-tuning 270M on typo/fix pairs, or

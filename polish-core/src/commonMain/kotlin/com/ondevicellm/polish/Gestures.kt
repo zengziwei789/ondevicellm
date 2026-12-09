@@ -19,7 +19,7 @@ object SwipeClassifier {
         val ay = if (dy < 0) -dy else dy
         val av = if (velocityX < 0) -velocityX else velocityX
         // Mostly horizontal, long enough and fast enough; otherwise it's a scroll or a selection drag.
-        if (ax < minDistancePx || av < minVelocityPx || ax < ay * 2f) return SwipeAction.NONE
+        if (ax < minDistancePx || av < minVelocityPx || ax < ay * 1.5f) return SwipeAction.NONE
         return if (dx > 0) SwipeAction.POLISH else SwipeAction.UNDO
     }
 }

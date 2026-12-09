@@ -167,11 +167,18 @@ class MainActivity : Activity() {
             Toast.makeText(this, "Add a model first", Toast.LENGTH_SHORT).show()
             return
         }
-        if (controller.busy) return
+        if (controller.busy) {
+            status.text = "Still polishing the last swipe…"
+            return
+        }
         val text = field.text.toString()
-        if (text.isBlank()) return
+        if (text.isBlank()) {
+            status.text = "Type something first, then swipe right"
+            return
+        }
         val rule = rules.get(ruleId)
-        status.text = "Polishing (${rule.label})…"
+        status.text = if (controller.isLoaded) "Polishing (${rule.label})…"
+            else "Loading model, then polishing (${rule.label})…"
         field.alpha = 0.6f
         controller.polish(text, rule) { report ->
             field.alpha = 1f

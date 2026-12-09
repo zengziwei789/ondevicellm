@@ -55,6 +55,8 @@ class PolishController(private val idleUnloadMs: Long = 10_000) {
 
     val isConfigured: Boolean get() = backend != null
 
+    val isLoaded: Boolean get() = backend?.isLoaded == true
+
     fun polish(text: String, rule: PolishRule, onDone: (PolishReport) -> Unit) {
         val b = backend ?: return
         if (busy) return
